@@ -14,6 +14,7 @@ class User(TimestampMixin, Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[str] = mapped_column(String(150))
     is_active: Mapped[bool] = mapped_column(default=True)
+    token_version: Mapped[int] = mapped_column(default=0, server_default="0")
 
     profile: Mapped["CandidateProfile | None"] = relationship(
         back_populates="user", cascade="all, delete-orphan", passive_deletes=True
@@ -38,6 +39,9 @@ class CandidateProfile(TimestampMixin, Base):
     headline: Mapped[str | None] = mapped_column(String(200))
     summary: Mapped[str | None] = mapped_column(Text)
     experience_years: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    experience_level: Mapped[str | None] = mapped_column(String(20))
+    preferred_roles: Mapped[list | None] = mapped_column(JSON)
+    preferred_locations: Mapped[list | None] = mapped_column(JSON)
     education: Mapped[list | None] = mapped_column(JSON)
     experience: Mapped[list | None] = mapped_column(JSON)
 
@@ -68,6 +72,7 @@ class Resume(TimestampMixin, Base):
     size_bytes: Mapped[int]
     sha256: Mapped[str] = mapped_column(String(64))
     extracted_text: Mapped[str | None] = mapped_column(Text)
+    parsed_data: Mapped[dict | None] = mapped_column(JSON)
     is_primary: Mapped[bool] = mapped_column(default=False)
 
     user: Mapped["User"] = relationship(back_populates="resumes")

@@ -8,6 +8,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import health
 from app.core.config import settings
 
+from fastapi import Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from app.api.routes import auth
+from app.api.routes import profile
+
+from app.api.routes import resumes
+from app.core.exceptions import AppError
+
 setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 
@@ -35,3 +45,24 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+
+app.include_router(auth.router)
+
+app.include_router(profile.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    errors = [{"field": e["loc"], "message": e["msg"]} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
+
+
+app.include_router(resumes.router)
+
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": {"code": exc.code, "message": exc.message}},
+    )

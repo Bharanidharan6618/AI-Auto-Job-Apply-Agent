@@ -26,6 +26,7 @@ class Settings(BaseSettings):
 
     jwt_expire_minutes: int = Field(default=30, gt=0)
     max_resume_size_mb: int = Field(default=5, gt=0, le=10)
+    upload_dir: Path = ENV_FILE.parent / "storage" / "resumes"
     rate_limit_per_minute: int = Field(default=60, gt=0)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
