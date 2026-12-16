@@ -10,6 +10,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    JSON,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,6 +20,7 @@ from app.database.base import Base, CreatedAtMixin, TimestampMixin
 class DocumentType(str, enum.Enum):
     resume = "resume"
     cover_letter = "cover_letter"
+    application_answers = "application_answers"
 
 
 class ApplicationStatus(str, enum.Enum):
@@ -46,9 +48,11 @@ class GeneratedDocument(TimestampMixin, Base):
     job_id: Mapped[int] = mapped_column(
         ForeignKey("jobs.id", ondelete="CASCADE"), index=True
     )
-    doc_type: Mapped[DocumentType] = mapped_column(Enum(DocumentType))
+    doc_type: Mapped[str] = mapped_column(String(30))  # values of DocumentType
     version: Mapped[int] = mapped_column(default=1)
     content: Mapped[str] = mapped_column(Text)
+    data: Mapped[dict | None] = mapped_column(JSON)
+    model_name: Mapped[str | None] = mapped_column(String(100))
     storage_path: Mapped[str | None] = mapped_column(String(500))
 
 

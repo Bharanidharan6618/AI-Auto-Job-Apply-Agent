@@ -18,6 +18,10 @@ from app.api.routes import profile
 from app.api.routes import resumes
 from app.core.exceptions import AppError
 
+from app.api.routes import jobs
+from app.api.routes import matches
+from app.api.routes import documents
+
 setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 
@@ -66,3 +70,10 @@ async def app_error_handler(request: Request, exc: AppError):
         status_code=exc.status_code,
         content={"detail": {"code": exc.code, "message": exc.message}},
     )
+
+
+app.include_router(jobs.router)
+
+app.include_router(matches.router)
+
+app.include_router(documents.router)

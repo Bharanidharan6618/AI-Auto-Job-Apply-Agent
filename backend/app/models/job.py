@@ -15,6 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base, CreatedAtMixin, TimestampMixin
 
+from sqlalchemy import LargeBinary
 
 class Skill(CreatedAtMixin, Base):
     __tablename__ = "skills"
@@ -76,5 +77,19 @@ class JobMatch(TimestampMixin, Base):
     matched_skills: Mapped[list | None] = mapped_column(JSON)
     missing_skills: Mapped[list | None] = mapped_column(JSON)
     explanation: Mapped[str | None] = mapped_column(Text)
+    details: Mapped[dict | None] = mapped_column(JSON)
 
     job: Mapped["Job"] = relationship()
+
+
+class JobEmbedding(CreatedAtMixin, Base):
+    """Saved text embedding of a job, so it is computed only once per model."""
+
+    __tablename__ = "job_embeddings"
+
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True
+    )
+    model_name: Mapped[str] = mapped_column(String(100), primary_key=True)
+    text_hash: Mapped[str] = mapped_column(String(64))
+    vector: Mapped[bytes] = mapped_column(LargeBinary)

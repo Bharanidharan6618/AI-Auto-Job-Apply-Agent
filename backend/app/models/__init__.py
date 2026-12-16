@@ -6,5 +6,5 @@ from app.models.application import (
     DocumentType,
     GeneratedDocument,
 )
-from app.models.job import Job, JobMatch, JobSkill, Skill
+from app.models.job import Job, JobEmbedding, JobMatch, JobSkill, Skill
 from app.models.user import CandidateProfile, CandidateSkill, Resume, User
