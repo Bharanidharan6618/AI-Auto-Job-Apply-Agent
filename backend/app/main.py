@@ -21,6 +21,7 @@ from app.core.exceptions import AppError
 from app.api.routes import jobs
 from app.api.routes import matches
 from app.api.routes import documents
+from app.api.routes import workflows
 
 setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
@@ -77,3 +78,5 @@ app.include_router(jobs.router)
 app.include_router(matches.router)
 
 app.include_router(documents.router)
+
+app.include_router(workflows.router)

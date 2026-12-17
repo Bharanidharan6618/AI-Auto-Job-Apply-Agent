@@ -8,3 +8,4 @@ from app.models.application import (
 )
 from app.models.job import Job, JobEmbedding, JobMatch, JobSkill, Skill
 from app.models.user import CandidateProfile, CandidateSkill, Resume, User
+from app.models.workflow import WorkflowRun
