@@ -14,6 +14,7 @@ RETRYABLE = {
     "llm_unavailable", "llm_unreachable", "llm_timeout", "llm_empty_response",
     "llm_invalid_response", "llm_truncated", "unsupported_claims",
     "version_conflict", "sources_unavailable",
+    "navigation_failed", "navigation_timeout", "browser_timeout", "browser_crashed",
 }
 
 WORKER_AGENTS = (
@@ -50,6 +51,7 @@ class WorkflowState(TypedDict, total=False):
     documents: dict[str, int]
     application_id: int | None
     form_plan: dict | None
+    preview_image: dict | None
     plan_hash: str | None
     prepared_at: str | None
     approval: dict | None

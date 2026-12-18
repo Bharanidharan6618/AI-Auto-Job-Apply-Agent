@@ -36,7 +36,7 @@ class SpyDriver(DryRunDriver):
     def __init__(self, simulated=True, success=True):
         self.simulated, self.success, self.submits = simulated, success, 0
 
-    def submit(self, plan):
+    def submit(self, plan ,spec=None):
         self.submits += 1
         return {"success": self.success, "simulated": self.simulated, "message": "spy"}
 

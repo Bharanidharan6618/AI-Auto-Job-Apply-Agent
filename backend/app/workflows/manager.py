@@ -67,8 +67,9 @@ def _decide_prepare(state, done, already_applied) -> dict:
     for agent in ("application_preparation_agent", "browser_prepare", "tracking_prepare"):
         if agent not in done:
             return {**updates, "next": agent}
+    if (state.get("form_plan") or {}).get("mode") == "manual":  # site not approved for automation
+        return _finish("completed", "manual_required")
     return _finish("awaiting_approval", "ready_for_approval")  # the human gate
-
 
 def _decide_submit(state, done) -> dict:
     check = state.get("approval_check") or {}
@@ -85,5 +86,9 @@ def _decide_submit(state, done) -> dict:
             return {"next": agent}
     sub = state.get("submission") or {}
     if not sub.get("success"):
-        return _finish("failed", "submit_failed")
-    return _finish("completed", "approved_dry_run" if sub.get("simulated") else "submitted")
+        return _finish("failed", sub.get("code") or "submit_failed")
+    if sub.get("simulated"):
+        return _finish("completed", "approved_dry_run")
+    if sub.get("verified", True) is False:  # sent, but the site did not confirm it
+        return _finish("completed", "submit_unverified")
+    return _finish("completed", "submitted")

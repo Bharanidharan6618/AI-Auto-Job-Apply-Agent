@@ -9,6 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from sqlalchemy import select
 
 from app.agents import browser_agent, tracking_agent
+from app.automation.previews import delete_preview
 from app.agents.application_preparation_agent import application_preparation_agent
 from app.agents.base import Deps, agent_node
 from app.agents.job_analysis_agent import job_analysis_agent
@@ -103,8 +104,11 @@ def finish_node(deps: Deps):
         if app_id and status in ("failed", "expired"):
             deps.db.add(ApplicationLog(application_id=app_id, event=f"workflow_{status}", message=outcome))
             deps.db.commit()
+        if status in ("completed", "failed", "expired"):
+            delete_preview(state.get("run_id", ""))  # screenshots show personal details
         result = {
             "status": status, "outcome": outcome,
+            "manual_apply": (state.get("form_plan") or {}).get("manual"),
             "selected_job_id": state.get("selected_job_id"), "application_id": app_id,
             "documents": state.get("documents") or {},
         }

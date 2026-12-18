@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
@@ -20,6 +21,7 @@ def _detail(run: WorkflowRun) -> RunDetail:
         steps=s.get("steps", []), matches=s.get("matches", []), selection=s.get("selection"),
         documents=s.get("documents", {}), application_id=s.get("application_id"),
         plan_hash=s.get("plan_hash"), submission=s.get("submission"), error=s.get("error"),
+        manual_apply=(s.get("form_plan") or {}).get("manual"),
     )
 
 
@@ -47,6 +49,12 @@ def read_run(run_id: str, user: User = Depends(get_current_user), db: Session = 
 def read_preview(run_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return service.preview(db, user, run_id)
 
+
+@router.get("/{run_id}/screenshot")
+def read_screenshot(run_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    path = service.screenshot_file(db, user, run_id)
+    return FileResponse(path, media_type="image/png",
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 @router.post("/{run_id}/approve", response_model=RunDetail)
 def approve(run_id: str, data: ApproveRequest, user: User = Depends(get_current_user),

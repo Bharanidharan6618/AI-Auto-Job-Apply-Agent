@@ -55,6 +55,7 @@ class RunDetail(RunSummary):
     plan_hash: str | None
     submission: dict | None
     error: dict | None
+    manual_apply: dict | None = None
 
 
 class RunList(BaseModel):
@@ -73,3 +74,6 @@ class PreviewResponse(BaseModel):
     fields: list[dict]
     documents: dict[str, dict]
     notes: list[str]
+    mode: str
+    fill_plan: list[dict] | None = None
+    has_screenshot: bool = False

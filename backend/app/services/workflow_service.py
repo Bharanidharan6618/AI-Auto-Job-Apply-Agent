@@ -13,6 +13,7 @@ from app.models import GeneratedDocument, Job, Resume, User, WorkflowRun
 from app.schemas.workflow import StartRequest
 from app.workflows.graph import build_graph
 from app.workflows.state import APPROVAL_TTL
+from app.automation.previews import preview_path
 
 logger = logging.getLogger(__name__)
 
@@ -156,4 +157,16 @@ def preview(db: Session, user: User, run_id: str) -> dict:
         "apply_url": plan["apply_url"],
         "automation": {"driver": plan["driver"], "supported": plan["automation_supported"]},
         "fields": plan["fields"], "documents": documents, "notes": plan.get("notes", []),
+        "mode": plan.get("mode", "dry_run"), "fill_plan": plan.get("fill_plan"),
+        "has_screenshot": bool(state.get("preview_image")),
     }
+
+def screenshot_file(db: Session, user: User, run_id: str):
+    """Path of the preview screenshot, only for the owner and only while awaiting approval."""
+    run = get_run(db, user, run_id)
+    if run.status != "awaiting_approval" or not run.state.get("preview_image"):
+        raise AppError(404, "no_screenshot", "There is no preview screenshot for this workflow.")
+    path = preview_path(run.id)
+    if not path.is_file():
+        raise AppError(404, "no_screenshot", "The preview screenshot is no longer available.")
+    return path

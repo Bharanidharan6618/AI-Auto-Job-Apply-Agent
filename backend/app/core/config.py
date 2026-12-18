@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     gemini_structured_output: bool = True
     gemini_max_output_tokens: int = Field(default=8192, ge=512, le=65536)
 
+    browser_driver: Literal["dry_run", "playwright"] = "dry_run"
+    automation_allowed_hosts: list[str] = []
+    automation_allow_local_mock: bool = True
+    browser_page_timeout_seconds: int = Field(default=20, gt=0, le=60)
+    browser_run_timeout_seconds: int = Field(default=120, gt=0, le=300)
+    browsers_path: Path = ENV_FILE.parent / "storage" / "browsers"
+    previews_dir: Path = ENV_FILE.parent / "storage" / "previews"
+
     @field_validator("database_url")
     @classmethod
     def check_database_url(cls, value: SecretStr) -> SecretStr:
