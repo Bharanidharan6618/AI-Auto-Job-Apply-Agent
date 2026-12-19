@@ -84,6 +84,7 @@ class Application(TimestampMixin, Base):
     )
     approved_at: Mapped[datetime | None] = mapped_column(DateTime)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime)
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime)  # first reply from the employer
 
     user: Mapped["User"] = relationship(back_populates="applications")
     job: Mapped["Job"] = relationship()
@@ -122,3 +123,4 @@ class ApplicationLog(CreatedAtMixin, Base):
     )
     event: Mapped[str] = mapped_column(String(50))
     message: Mapped[str | None] = mapped_column(Text)
+    actor: Mapped[str] = mapped_column(String(10), default="system", server_default="system")

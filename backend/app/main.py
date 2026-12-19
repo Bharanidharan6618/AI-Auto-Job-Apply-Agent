@@ -22,6 +22,7 @@ from app.api.routes import jobs
 from app.api.routes import matches
 from app.api.routes import documents
 from app.api.routes import workflows
+from app.api.routes import analytics,tracking
 
 setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
@@ -80,3 +81,7 @@ app.include_router(matches.router)
 app.include_router(documents.router)
 
 app.include_router(workflows.router)
+
+app.include_router(tracking.saved_router)
+app.include_router(tracking.router)
+app.include_router(analytics.router)
